@@ -250,6 +250,10 @@ void DMRBoundaryConditions(Mesh *pm) {
     }
   });
   
+  auto mb_size_d = pm->pmb_pack->pmb->mb_size.d_view;
+  auto mb_bcs_d  = pm->pmb_pack->pmb->mb_bcs.d_view;
+  int nx1 = pm->mb_indcs.nx1;
+
   // ==========================================================================
   // BORD X2 MAX (upper) : time dependant
   // ==========================================================================
@@ -258,10 +262,9 @@ void DMRBoundaryConditions(Mesh *pm) {
   
   par_for("dmr_bc_x2max", DevExeSpace(), 0, (nmb-1),0,(n3-1),0,(n1-1),
   KOKKOS_LAMBDA(int m, int k, int i) {
-    if (mb_bcs.d_view(m, BoundaryFace::outer_x2) == BoundaryFlag::user) {
-      Real &x1min = pm->pmb_pack->pmb->mb_size.d_view(m).x1min;
-      Real &x1max = pm->pmb_pack->pmb->mb_size.d_view(m).x1max;
-      int nx1 = pm->mb_indcs.nx1;
+    if (mb_bcs_d(m, BoundaryFace::outer_x2) == BoundaryFlag::user) {
+      Real x1min = mb_size_d(m).x1min;
+      Real x1max = mb_size_d(m).x1max;
       Real x_center = CellCenterX(i - is, nx1, x1min, x1max);
       
       Real rho, mx, my, en;
@@ -295,10 +298,9 @@ void DMRBoundaryConditions(Mesh *pm) {
   
   par_for("dmr_bc_x2min", DevExeSpace(), 0, (nmb-1),0,(n3-1),0,(n1-1),
   KOKKOS_LAMBDA(int m, int k, int i) {
-    if (mb_bcs.d_view(m, BoundaryFace::inner_x2) == BoundaryFlag::user) {
-      Real &x1min = pm->pmb_pack->pmb->mb_size.d_view(m).x1min;
-      Real &x1max = pm->pmb_pack->pmb->mb_size.d_view(m).x1max;
-      int nx1 = pm->mb_indcs.nx1;
+    if (mb_bcs_d(m, BoundaryFace::inner_x2) == BoundaryFlag::user) {
+      Real x1min = mb_size_d(m).x1min;
+      Real x1max = mb_size_d(m).x1max;
       Real x_center = CellCenterX(i - is, nx1, x1min, x1max);
       
       for (int j = 0; j < ng; ++j) {
