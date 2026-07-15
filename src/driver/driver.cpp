@@ -387,6 +387,8 @@ void Driver::Execute(Mesh *pmesh, ParameterInput *pin, Outputs *pout) {
     if (wall_time > 0.) {
       elapsed_time = UpdateWallClock();
     }
+
+    time_loop_.reset();
     while ((pmesh->time < tlim) && (pmesh->ncycle < nlim || nlim < 0) &&
            (elapsed_time < wall_time)) {
       if (global_variable::my_rank == 0) {OutputCycleDiagnostics(pmesh);}
@@ -448,6 +450,11 @@ void Driver::Execute(Mesh *pmesh, ParameterInput *pin, Outputs *pout) {
       }
     }  // end while
   }    // end of (time_evolution != tstatic) clause
+  float time_loop = time_loop_.seconds();
+
+  if (global_variable::my_rank == 0) {
+      std::cout << "TimeLoop = " << time_loop << " s" << std::endl;
+  }  
   return;
 }
 
@@ -502,7 +509,6 @@ void Driver::Finalize(Mesh *pmesh, ParameterInput *pin, Outputs *pout) {
           <<"load balancing efficiency = " << (lb_efficiency_/pmesh->ncycle) << std::endl;
 #endif
       }
-
       // Calculate and print the zone-cycles/cpu-second
       // Note the need for 64-bit integers since nmb_updated can easily exceed 2^32.
       std::uint64_t zonecycles = nmb_updated_ *
