@@ -119,6 +119,16 @@ int main(int argc, char *argv[]) {
 
   Kokkos::initialize(argc, argv);
 
+  if (global_variable::my_rank == 0) {
+    std::cout << "#############################################\n";
+    std::cout << "AthenaK - git information\n";
+    std::cout << "git branch   : " << GIT_BRANCH     << "\n";
+    std::cout << "git commit   : " << GIT_COMMIT     << "\n";
+    std::cout << "compile date : " << COMPILE_DATE   << "\n";
+    std::cout << "compile time : " << COMPILE_TIME   << "\n";
+    std::cout << "#############################################\n";
+  }
+
   //--- Step 2. --------------------------------------------------------------------------
   // Check for command line options and respond.
 
