@@ -251,6 +251,27 @@ target_include_directories(athena PUBLIC
   ${CMAKE_CURRENT_BINARY_DIR}
 )
 
+execute_process(
+  COMMAND git rev-parse HEAD
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+  OUTPUT_VARIABLE GIT_COMMIT
+  OUTPUT_STRIP_TRAILING_WHITESPACE
+)
+execute_process(
+  COMMAND git rev-parse --abbrev-ref HEAD
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+  OUTPUT_VARIABLE GIT_BRANCH
+  OUTPUT_STRIP_TRAILING_WHITESPACE
+)
+execute_process(
+  COMMAND git remote get-url origin
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+  OUTPUT_VARIABLE GIT_REMOTE_URL
+  OUTPUT_STRIP_TRAILING_WHITESPACE
+)
+string(TIMESTAMP COMPILE_DATE "%Y-%m-%d")
+string(TIMESTAMP COMPILE_TIME "%H:%M:%S")
+
 configure_file(config.hpp.in config.hpp)
 
 install( TARGETS athena DESTINATION bin )
