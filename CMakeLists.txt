@@ -250,17 +250,21 @@ target_include_directories(athena PUBLIC
   ${CMAKE_CURRENT_SOURCE_DIR}
   ${CMAKE_CURRENT_BINARY_DIR}
 )
-
 find_package(Git QUIET)
 if(NOT GIT_FOUND)
   set(GIT_COMMIT "N/A")
   set(GIT_BRANCH "N/A")
   set(GIT_REMOTE_URL "N/A")
 else()
-  execute_process(COMMAND ${GIT_EXECUTABLE} rev-parse HEAD
+  execute_process(COMMAND ${GIT_EXECUTABLE} describe --tags --always --dirty
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
     OUTPUT_VARIABLE GIT_COMMIT
-    OUTPUT_STRIP_TRAILING_WHITESPACE)
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+    ERROR_VARIABLE GIT_ERROR
+    RESULT_VARIABLE GIT_RESULT)
+  message(STATUS "GIT_RESULT: ${GIT_RESULT}")
+  message(STATUS "GIT_ERROR: ${GIT_ERROR}")
+  message(STATUS "GIT_COMMIT: ${GIT_COMMIT}")
   execute_process(COMMAND ${GIT_EXECUTABLE} rev-parse --abbrev-ref HEAD
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
     OUTPUT_VARIABLE GIT_BRANCH
@@ -276,7 +280,5 @@ execute_process(COMMAND date "+%Y-%m-%d"
 execute_process(COMMAND date "+%H:%M:%S"
   OUTPUT_VARIABLE COMPILE_TIME
   OUTPUT_STRIP_TRAILING_WHITESPACE)
-
 configure_file(config.hpp.in config.hpp)
-
 install( TARGETS athena DESTINATION bin )
