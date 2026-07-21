@@ -251,9 +251,8 @@ target_include_directories(athena PUBLIC
   ${CMAKE_CURRENT_BINARY_DIR}
 )
 
-find_package(Git)
-
-if(NOT GIT_FOUND OR NOT EXISTS "${CMAKE_SOURCE_DIR}/.git")
+find_package(Git QUIET)
+if(NOT GIT_FOUND)
   set(GIT_COMMIT "N/A")
   set(GIT_BRANCH "N/A")
   set(GIT_REMOTE_URL "N/A")
@@ -271,7 +270,6 @@ else()
     OUTPUT_VARIABLE GIT_REMOTE_URL
     OUTPUT_STRIP_TRAILING_WHITESPACE)
 endif()
-
 execute_process(COMMAND date "+%Y-%m-%d"
   OUTPUT_VARIABLE COMPILE_DATE
   OUTPUT_STRIP_TRAILING_WHITESPACE)
