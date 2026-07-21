@@ -252,23 +252,25 @@ target_include_directories(athena PUBLIC
 )
 
 find_package(Git QUIET)
-if(NOT GIT_FOUND)
-  set(GIT_COMMIT "N/A")
-  set(GIT_BRANCH "N/A")
-  set(GIT_REMOTE_URL "N/A")
-else()
-  execute_process(COMMAND ${GIT_EXECUTABLE} describe --tags --always --dirty
-    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-    OUTPUT_VARIABLE GIT_COMMIT
-    OUTPUT_STRIP_TRAILING_WHITESPACE)
-  execute_process(COMMAND ${GIT_EXECUTABLE} rev-parse --abbrev-ref HEAD
-    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-    OUTPUT_VARIABLE GIT_BRANCH
-    OUTPUT_STRIP_TRAILING_WHITESPACE)
-  execute_process(COMMAND ${GIT_EXECUTABLE} remote get-url origin
-    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-    OUTPUT_VARIABLE GIT_REMOTE_URL
-    OUTPUT_STRIP_TRAILING_WHITESPACE)
+if(NOT DEFINED GIT_COMMIT)
+  if(NOT GIT_FOUND)
+    set(GIT_COMMIT "N/A")
+    set(GIT_BRANCH "N/A")
+    set(GIT_REMOTE_URL "N/A")
+  else()
+    execute_process(COMMAND ${GIT_EXECUTABLE} describe --tags --always --dirty
+      WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+      OUTPUT_VARIABLE GIT_COMMIT
+      OUTPUT_STRIP_TRAILING_WHITESPACE)
+    execute_process(COMMAND ${GIT_EXECUTABLE} rev-parse --abbrev-ref HEAD
+      WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+      OUTPUT_VARIABLE GIT_BRANCH
+      OUTPUT_STRIP_TRAILING_WHITESPACE)
+    execute_process(COMMAND ${GIT_EXECUTABLE} remote get-url origin
+      WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+      OUTPUT_VARIABLE GIT_REMOTE_URL
+      OUTPUT_STRIP_TRAILING_WHITESPACE)
+  endif()
 endif()
 execute_process(COMMAND date "+%Y-%m-%d"
   OUTPUT_VARIABLE COMPILE_DATE
@@ -276,5 +278,7 @@ execute_process(COMMAND date "+%Y-%m-%d"
 execute_process(COMMAND date "+%H:%M:%S"
   OUTPUT_VARIABLE COMPILE_TIME
   OUTPUT_STRIP_TRAILING_WHITESPACE)
+
 configure_file(config.hpp.in config.hpp)
+
 install( TARGETS athena DESTINATION bin )
