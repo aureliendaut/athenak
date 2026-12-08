@@ -4,11 +4,9 @@
 // Licensed under the 3-clause BSD License (the "LICENSE")
 //========================================================================================
 //! \file isentropic_vortex.cpp
-//! \brief Problem generator for the 2D isentropic vortex advected in a periodic box.
+//! \brief Problem generator for the 2D isentropic vortex.
 //!
-//! Same initial condition, parameters and defaults as Dyablo's isentropic_vortex
-//! (AnalyticalFormula_isentropic_vortex): "Shu" row of Table 1 of Spiegel, Huynh &
-//! DeBonis, AIAA 2015-2444. The vortex starts at (0, 0), values are taken at cell centers.
+//! Same initial condition as Dyablo's isentropic_vortex.
 
 #include <cmath>
 #include <iostream>
