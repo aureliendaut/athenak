@@ -1,0 +1,69 @@
+# AthenaXXX input file for the 2D isentropic vortex
+<comment>
+problem   = Isentropic vortex advected in a periodic box
+reference = Spiegel, Huynh & DeBonis, AIAA 2015-2444 (Table 1, "Shu" row)
+
+<job>
+basename  = isentropic_vortex   # problem ID: basename of output filenames
+
+<mesh>
+nghost    = 2             # Number of ghost cells
+nx1       = 128           # Number of zones in X1-direction
+x1min     = -5.0          # minimum value of X1
+x1max     = 5.0           # maximum value of X1
+ix1_bc    = periodic      # Inner-X1 boundary condition flag
+ox1_bc    = periodic      # Outer-X1 boundary condition flag
+nx2       = 128           # Number of zones in X2-direction
+x2min     = -5.0          # minimum value of X2
+x2max     = 5.0           # maximum value of X2
+ix2_bc    = periodic      # Inner-X2 boundary condition flag
+ox2_bc    = periodic      # Outer-X2 boundary condition flag
+nx3       = 1             # Number of zones in X3-direction
+x3min     = -0.5          # minimum value of X3
+x3max     = 0.5           # maximum value of X3
+ix3_bc    = periodic      # Inner-X3 boundary condition flag
+ox3_bc    = periodic      # Outer-X3 boundary condition flag
+
+<meshblock>
+nx1       = 4             # Number of cells in each MeshBlock, X1-dir
+nx2       = 4             # Number of cells in each MeshBlock, X2-dir
+nx3       = 1             # Number of cells in each MeshBlock, X3-dir
+
+<time>
+evolution  = dynamic      # dynamic/kinematic/static
+integrator = rk2          # time integration algorithm
+cfl_number = 0.4          # The Courant, Friedrichs, & Lewy (CFL) Number
+nlim       = -1           # cycle limit
+tlim       = 5.0          # time limit
+ndiag      = 1            # cycles between diagnostic output
+
+<mesh_refinement>
+refinement       = adaptive
+max_nmb_per_rank = 65536
+num_levels       = 3
+ncycle_check     = 1      # check refinement every cycle
+refinement_interval = 1   # no wait between successive ref/derefinement, as Dyablo
+
+<amr_criterion0>
+method          = slope
+variable        = hydro_u_d
+value_max       = 0.05
+
+<hydro>
+eos         = ideal       # EOS type
+reconstruct = plm         # spatial reconstruction method
+rsolver     = hllc        # Riemann-solver to be used
+gamma       = 1.4         # gamma = C_p/C_v
+
+<problem>
+# Defaults, same as Dyablo's isentropic_vortex
+alpha_deg = 45.0                # advection angle (degrees)
+Mach      = 1.1952286093343936  # sqrt(2/gamma)
+R         = 1.0                 # vortex radius
+sigma     = 1.0                 # Gaussian width
+beta      = 1.1088514254079065  # amplitude, Mach*5*sqrt(2)/(4*pi)*exp(0.5)
+
+<output1>
+file_type  = bin          # Binary data dump
+variable   = hydro_u      # conservative variables to be output
+dt         = 5.0          # time increment between outputs
